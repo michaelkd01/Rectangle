@@ -79,6 +79,20 @@ defaults write com.knollsoft.Rectangle subsequentExecutionMode -int 2
 5: cycle positions on quadrants, cycle sizes on side
 6: switch to the opposite side on half actions
 
+### Start Left Half and Right Half at the smallest cycle size
+
+Enable this hidden preference to override the horizontal split ratio and repeated-command mode for Left Half and Right Half. The first command uses the smallest selected cycle size. Each repeat advances to the next larger size and wraps to the smallest. With an empty selection, both commands use half the display width.
+
+```bash
+defaults write com.knollsoft.Rectangle cycleStartsAtSmallestSize -bool true
+```
+
+Delete the setting to return to the default behavior:
+
+```bash
+defaults delete com.knollsoft.Rectangle cycleStartsAtSmallestSize
+```
+
 ## Move thirds and fourths to the adjacent display on repeat
 
 This is off by default. With "Move to adjacent display on side actions" selected as the repeated command, repeating Left Third, Right Third, First Fourth or Last Fourth moves the window to the adjacent display, the same way the left and right halves do. Without this setting, those repeats cycle the window through positions on the same display. Without a second display, they keep cycling.

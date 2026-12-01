@@ -8,6 +8,14 @@ class LeftRightHalfCalculation: WindowCalculation, RepeatedExecutionsInThirdsCal
         
         let usableScreens = params.usableScreens
 
+        if Defaults.cycleStartsAtSmallestSize.enabled {
+            let count = params.lastAction?.action == params.action ? params.lastAction?.count ?? 0 : 0
+            let result = calculateSmallestFirstRect(params.asRectParams(), count: count)
+            return WindowCalculationResult(rect: result.rect,
+                                           screen: usableScreens.currentScreen,
+                                           resultingAction: params.action)
+        }
+
         if Defaults.halvesPreserveOtherAxisSize.enabled, let tiledRect = HalvesPreserveOtherAxisSize.rect(for: params.asRectParams()) {
             return WindowCalculationResult(rect: tiledRect.rect,
                                            screen: usableScreens.currentScreen,
@@ -37,10 +45,23 @@ class LeftRightHalfCalculation: WindowCalculation, RepeatedExecutionsInThirdsCal
     }
     
     func calculateFirstRect(_ params: RectCalculationParameters) -> RectResult {
+        if Defaults.cycleStartsAtSmallestSize.enabled {
+            return calculateSmallestFirstRect(params, count: 0)
+        }
+
         let ratio = ActiveSideSplitRatios.shared.horizontalRatio(for: params.visibleFrameOfScreen)
         let side: HalfSplitSide = params.action == .rightHalf ? .trailing : .leading
         let fraction = side == .trailing ? 1.0 - ratio : ratio
         return RectResult(HalfSplitFrameCalculation.horizontalRect(in: params.visibleFrameOfScreen, side: side, fraction: fraction))
+    }
+
+    private func calculateSmallestFirstRect(_ params: RectCalculationParameters, count: Int) -> RectResult {
+        let sizes = CycleSize.sortedSelectedSizes().sorted { $0.fraction < $1.fraction }
+        guard !sizes.isEmpty else {
+            return calculateRect(for: .oneHalf, params: params)
+        }
+
+        return calculateRect(for: sizes[max(0, count) % sizes.count], params: params)
     }
 
     func calculateFractionalRect(_ params: RectCalculationParameters, fraction: Float) -> RectResult {

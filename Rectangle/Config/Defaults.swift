@@ -12,6 +12,7 @@ class Defaults {
     static let tileRowsMaxWindows = PositiveIntDefault(key: "tileRowsMaxWindows", defaultValue: 3)
     static let selectedCycleSizes = CycleSizesDefault()
     static let cycleSizesIsChanged = BoolDefault(key: "cycleSizesIsChanged")
+    static let cycleStartsAtSmallestSize = BoolDefault(key: "cycleStartsAtSmallestSize")
     static let cornerCycleExpansionAxis = IntEnumDefault<CornerCycleExpansionMode>(key: "cornerCycleExpansionAxis", defaultValue: .horizontal)
     static let cooperativeCornerResize = BoolDefault(key: "cooperativeCornerResize")
     static let experimentalWindowAnimations = BoolDefault(key: "experimentalWindowAnimations")
@@ -149,6 +150,7 @@ class Defaults {
         tileRowsMaxWindows,
         selectedCycleSizes,
         cycleSizesIsChanged,
+        cycleStartsAtSmallestSize,
         cornerCycleExpansionAxis,
         cooperativeCornerResize,
         experimentalWindowAnimations,
