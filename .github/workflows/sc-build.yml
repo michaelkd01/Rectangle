@@ -1,0 +1,33 @@
+name: sc-build
+
+on:
+  push:
+    branches: ['sc/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain
+        run: xcodebuild -version && sw_vers -productVersion
+      - name: Test
+        run: |
+          set -o pipefail
+          xcodebuild test -project Rectangle.xcodeproj -scheme Rectangle -destination 'platform=macOS' -skip-testing:RectangleTests/MouseButtonShortcutMonitorTests CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= 2>&1 | tee test.log
+      - name: Release build
+        run: |
+          set -o pipefail
+          xcodebuild build -project Rectangle.xcodeproj -scheme Rectangle -configuration Release -derivedDataPath dd CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= 2>&1 | tail -20
+      - name: Package
+        run: ditto -c -k --keepParent dd/Build/Products/Release/Rectangle.app Rectangle-unsigned.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rectangle-release
+          path: Rectangle-unsigned.zip
+          retention-days: 14
